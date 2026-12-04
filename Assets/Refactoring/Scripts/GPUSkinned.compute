@@ -1,0 +1,27 @@
+#pragma kernel CSMain
+
+StructuredBuffer<float4x4> _BoneMatrices;
+StructuredBuffer<float4> _Vertices;
+StructuredBuffer<float4> _BoneWeights;
+StructuredBuffer<int4> _BoneIndices;
+RWStructuredBuffer<float4> _Output;
+int _VertexCount;
+
+[numthreads(256, 1, 1)]
+void CSMain(uint3 id : SV_DispatchThreadID)
+{
+    if (id.x >= (uint) _VertexCount)
+        return;
+
+    float4 vertex = _Vertices[id.x];
+    int4 bones = _BoneIndices[id.x];
+    float4 weights = _BoneWeights[id.x];
+
+    float4 result = float4(0, 0, 0, 0);
+    result += mul(_BoneMatrices[bones.x], vertex) * weights.x;
+    result += mul(_BoneMatrices[bones.y], vertex) * weights.y;
+    result += mul(_BoneMatrices[bones.z], vertex) * weights.z;
+    result += mul(_BoneMatrices[bones.w], vertex) * weights.w;
+
+    _Output[id.x] = result;
+}
